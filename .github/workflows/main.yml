@@ -3,9 +3,6 @@ name: Build and Push Windows RDP Image to ACR
 on:
   push:
     branches: [main]
-    paths:
-      - 'dockerimages/windows-rdp/**'
-  workflow_dispatch: # Allow manual triggering
 
 jobs:
   build-and-push:
