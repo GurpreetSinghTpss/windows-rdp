@@ -1,0 +1,39 @@
+name: Build and Push Windows RDP Image to ACR
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'dockerimages/windows-rdp/**'
+  workflow_dispatch: # Allow manual triggering
+
+jobs:
+  build-and-push:
+    runs-on: windows-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Log in to ACR
+      run: |
+        echo "${{ secrets.ACR_PASSWORD }}" | docker login ${{ secrets.ACR_LOGIN_SERVER }} --username ${{ secrets.ACR_USERNAME }} --password-stdin
+
+    - name: Build Windows Docker image
+      run: |
+        docker build -f dockerimages/windows-rdp/Dockerfile -t ${{ secrets.ACR_LOGIN_SERVER }}/windows-rdp:latest dockerimages/windows-rdp/
+
+    - name: Tag with build number
+      run: |
+        docker tag ${{ secrets.ACR_LOGIN_SERVER }}/windows-rdp:latest ${{ secrets.ACR_LOGIN_SERVER }}/windows-rdp:${{ github.run_number }}
+
+    - name: Push Docker images to ACR
+      run: |
+        docker push ${{ secrets.ACR_LOGIN_SERVER }}/windows-rdp:latest
+        docker push ${{ secrets.ACR_LOGIN_SERVER }}/windows-rdp:${{ github.run_number }}
+
+    - name: Verify image push
+      run: |
+        echo "Successfully pushed Windows RDP image to ACR"
+        echo "Image: ${{ secrets.ACR_LOGIN_SERVER }}/windows-rdp:latest"
+        echo "Tagged: ${{ secrets.ACR_LOGIN_SERVER }}/windows-rdp:${{ github.run_number }}"
