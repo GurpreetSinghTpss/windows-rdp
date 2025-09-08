@@ -18,19 +18,8 @@ jobs:
 
     - name: Build Windows Docker image
       run: |
-        docker build -f dockerimages/windows-rdp/Dockerfile -t ${{ secrets.ACR_LOGIN_SERVER }}/windows-rdp:latest dockerimages/windows-rdp/
-
-    - name: Tag with build number
-      run: |
-        docker tag ${{ secrets.ACR_LOGIN_SERVER }}/windows-rdp:latest ${{ secrets.ACR_LOGIN_SERVER }}/windows-rdp:${{ github.run_number }}
+        docker build -t ${{ secrets.ACR_LOGIN_SERVER }}/windows-rdp:latest .
 
     - name: Push Docker images to ACR
       run: |
         docker push ${{ secrets.ACR_LOGIN_SERVER }}/windows-rdp:latest
-        docker push ${{ secrets.ACR_LOGIN_SERVER }}/windows-rdp:${{ github.run_number }}
-
-    - name: Verify image push
-      run: |
-        echo "Successfully pushed Windows RDP image to ACR"
-        echo "Image: ${{ secrets.ACR_LOGIN_SERVER }}/windows-rdp:latest"
-        echo "Tagged: ${{ secrets.ACR_LOGIN_SERVER }}/windows-rdp:${{ github.run_number }}"
